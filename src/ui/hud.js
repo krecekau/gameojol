@@ -124,7 +124,27 @@ export function createHud() {
       gctx.fill();
     }
 
+    // Remote online players
+    if (Array.isArray(state.remotePlayers)) {
+      gctx.fillStyle = '#c084fc';
+      for (const rp of state.remotePlayers) {
+        gctx.beginPath();
+        gctx.arc(toX(rp.x), toY(rp.z), 3.0, 0, Math.PI * 2);
+        gctx.fill();
+      }
+    }
+
     // SPBU marker
+    // Remote online players
+    if (Array.isArray(state.remotePlayers)) {
+      gctx.fillStyle = '#c084fc';
+      for (const rp of state.remotePlayers) {
+        gctx.beginPath();
+        gctx.arc(toX(rp.x), toY(rp.z), 3.0, 0, Math.PI * 2);
+        gctx.fill();
+      }
+    }
+
     gctx.fillStyle = '#38bdf8';
     gctx.beginPath();
     gctx.arc(toX(LANDMARKS.spbu.x), toY(LANDMARKS.spbu.z), 3.2, 0, Math.PI * 2);

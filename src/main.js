@@ -27,6 +27,8 @@ import { createGarageModal } from './ui/garageModal.js';
 import { createDevGui } from './ui/devGui.js';
 import { createTutorialOverlay } from './ui/tutorialOverlay.js';
 import { createHud } from './ui/hud.js';
+import { createMultiplayerSystem } from './systems/multiplayer.js';
+import { createMultiplayerPanel } from './ui/multiplayerPanel.js';
 import { createSideQuests, checkSideQuests } from './systems/sideQuests.js';
 import { createMobaMiniGame } from './ui/mobaGame.js';
 import { createPhoneUI } from './ui/phoneUI.js';
@@ -47,6 +49,13 @@ const audio = createAudioEngine();
 const hud = createHud();
 createDevGui(sceneMgr, state, audio);
 const tutorial = createTutorialOverlay(state, () => saveProfile(state));
+let mpPanel = null;
+const mp = createMultiplayerSystem(sceneMgr.scene, state, (ev) => {
+  mpPanel?.updateEvent(ev);
+  if (ev.type === 'join') hud.showToast(`${ev.name} bergabung ke kota!`, 'success', 2600);
+  if (ev.type === 'horn') hud.showToast(`${ev.name} membunyikan klakson!`, 'normal', 1800);
+});
+mpPanel = createMultiplayerPanel(mp);
 let sideQuests = createSideQuests();
 let honkedThisFrame = false;
 let isTabPaused = false;
@@ -118,6 +127,7 @@ const input = createInputController({
     audio.playHorn();
     hud.flashHorn();
     honkedThisFrame = true;
+    mp.notifyHorn();
 
     const banished = pedestrians.tryHonkBanish(state.player);
     if (banished > 0) {
@@ -584,6 +594,7 @@ function loop(ts) {
     audio.update(0, dt, false);
   }
 
+  mp.update(dt);
   traffic.update(dt, state.player);
   lightningCooldown -= dt;
   if (lightningCooldown <= 0) {

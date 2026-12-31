@@ -177,7 +177,27 @@ export function createPhoneUI(handlers) {
       mctx.fill();
     }
 
+    // Remote online players
+    if (Array.isArray(state.remotePlayers)) {
+      mctx.fillStyle = '#c084fc';
+      for (const rp of state.remotePlayers) {
+        mctx.beginPath();
+        mctx.arc(toX(rp.x), toY(rp.z), 4.5, 0, Math.PI * 2);
+        mctx.fill();
+      }
+    }
+
     // SPBU marker
+    // Remote online players
+    if (Array.isArray(state.remotePlayers)) {
+      mctx.fillStyle = '#c084fc';
+      for (const rp of state.remotePlayers) {
+        mctx.beginPath();
+        mctx.arc(toX(rp.x), toY(rp.z), 4.5, 0, Math.PI * 2);
+        mctx.fill();
+      }
+    }
+
     mctx.fillStyle = '#38bdf8';
     mctx.beginPath();
     mctx.arc(toX(LANDMARKS.spbu.x), toY(LANDMARKS.spbu.z), 4.8, 0, Math.PI * 2);
