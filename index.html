@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#050811" />
+    <title>Ojol Malam: Jakarta 2099 — Cyberpunk Horror</title>
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Lightweight post-fx overlays -->
+      <div id="fx-vignette" class="fx-layer"></div>
+      <div id="fx-danger" class="fx-layer"></div>
+      <div id="fx-glitch" class="fx-layer"></div>
+      <div id="fx-dawn" class="fx-layer"></div>
+
+      <!-- Orientation hint for mobile portrait -->
+      <div id="rotate-hint" class="hidden">
+        <div class="rotate-card">
+          <div class="rotate-icon">📱↻</div>
+          <p>Putar HP ke mode <strong>Landscape</strong> untuk pengalaman terbaik.</p>
+          <button id="btn-dismiss-rotate" class="btn-ghost">Lanjut Saja</button>
+        </div>
+      </div>
+
+      <!-- Title Screen (Cyberpunk Ojol OS) -->
+      <section id="screen-title" class="screen-overlay">
+        <div class="title-panel">
+          <div class="badge-night">JAKARTA 2099 • 23:00 – 04:30 WIB</div>
+          <h1 class="game-title">OJOL <span>MALAM</span></h1>
+          <p class="game-subtitle">
+            Antar pesanan menembus hujan neon & kabut anomali. Berhenti untuk cek HP—dan jangan percaya setiap alamat.
+          </p>
+
+          <div class="title-form-row">
+            <label for="input-driver-name">ID Driver</label>
+            <input id="input-driver-name" type="text" maxlength="16" placeholder="Raka-99" />
+          </div>
+
+          <div class="title-actions">
+            <button id="btn-start" class="btn-primary">MULAI SHIFT</button>
+            <button id="btn-open-garage-title" class="btn-secondary">GARASI & UPGRADE</button>
+            <button id="btn-open-settings-title" class="btn-ghost">PENGATURAN</button>
+          </div>
+
+          <div class="title-controls-hint">
+            <span><strong>PC:</strong> WASD/Panah • Shift Gas/Jauh • Space Rem • H Klakson • Tab/M HP (Saat Berhenti) • E Interaksi</span>
+            <span><strong>HP/Tablet:</strong> Joystick Kiri • Tombol Kanan • Mode Fullscreen</span>
+          </div>
+          <div id="backend-status" class="backend-status">Memeriksa database orderan…</div>
+        </div>
+      </section>
+
+      <!-- Driving HUD -->
+      <div id="hud" class="hidden">
+        <div class="hud-top-left">
+          <div class="hud-chip clock-chip">
+            <span id="hud-clock">23:00</span>
+            <small>WIB</small>
+          </div>
+          <div class="hud-chip stat-chip">
+            <span>Rp <strong id="hud-earnings">0</strong></span>
+            <small id="hud-target">/ 180.000</small>
+          </div>
+          <div class="hud-chip rating-chip">
+            <span>★ <strong id="hud-rating">5.0</strong></span>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <button id="btn-fullscreen" class="icon-btn" title="Fullscreen">⛶</button>
+          <button id="btn-audio-toggle" class="icon-btn" title="Suara">🔊</button>
+          <button id="btn-hud-garage" class="icon-btn" title="Garasi & Upgrade">🏍️</button>
+          <button id="btn-hud-settings" class="icon-btn" title="Grafis">⚙️</button>
+        </div>
+
+        <!-- Always-On Handlebar GPS Mini-Map -->
+        <div id="hud-gps-box" class="hud-gps-box">
+          <div class="gps-header">
+            <span>GPS STANG</span>
+            <span id="radar-pill" class="radar-pill">AMAN</span>
+          </div>
+          <canvas id="hud-minimap-canvas" width="150" height="120"></canvas>
+        </div>
+
+        <!-- Objective Banner -->
+        <div id="hud-objective" class="hud-objective hidden">
+          <span id="objective-tag" class="obj-tag">ORDER AKTIF</span>
+          <span id="objective-text">Menuju Resto...</span>
+          <span id="objective-dist" class="obj-dist">0 m</span>
+        </div>
+
+        <!-- Alert Toast -->
+        <div id="hud-toast" class="hud-toast hidden"></div>
+
+        <!-- Contextual Interact Prompt -->
+        <button id="btn-interact" class="interact-prompt hidden">
+          <span class="key-badge">E</span>
+          <span id="interact-text">Ambil Pesanan</span>
+        </button>
+
+        <!-- Bottom Left: Fuel & Speed -->
+        <div class="hud-bottom-left">
+          <div class="speed-card">
+            <div class="speed-value"><span id="hud-speed">0</span> <small>km/j</small></div>
+            <div class="fuel-row">
+              <span>⛽</span>
+              <div class="bar-track"><div id="hud-fuel-bar" class="bar-fill"></div></div>
+              <span id="hud-fuel-text">100%</span>
+            </div>
+            <div class="fuel-row">
+              <span>⚡</span>
+              <div class="bar-track"><div id="hud-stamina-bar" class="bar-fill stamina"></div></div>
+              <span id="hud-stamina-text">100%</span>
+            </div>
+            <div class="indicator-row">
+              <span id="ind-beam" class="ind-pill on">LAMPU DEKAT</span>
+              <span id="ind-horn" class="ind-pill">KLAKSON</span>
+              <span id="ind-fps" class="ind-pill muted">60 FPS</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Right Quick Phone Toggle (PC) -->
+        <div class="hud-bottom-right">
+          <button id="btn-phone-toggle" class="phone-fab">
+            <span>📱</span>
+            <span class="fab-label">HP <kbd>Tab</kbd></span>
+            <span id="phone-badge" class="fab-badge hidden">1</span>
+          </button>
+        </div>
+
+        <!-- Mobile Touch Controls -->
+        <div id="touch-controls" class="hidden">
+          <div id="joystick-zone"></div>
+          <div class="touch-buttons">
+            <div class="touch-row">
+              <button id="tbtn-beam" class="touch-btn sm">💡</button>
+              <button id="tbtn-horn" class="touch-btn sm">📢</button>
+              <button id="tbtn-phone" class="touch-btn sm">📱</button>
+            </div>
+            <div class="touch-row">
+              <button id="tbtn-interact" class="touch-btn sm accent hidden">E</button>
+              <button id="tbtn-brake" class="touch-btn md danger">REM</button>
+              <button id="tbtn-gas" class="touch-btn lg primary">GAS</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- In-Game Smartphone Overlay (Hanya bisa dibuka saat motor berhenti) -->
+      <aside id="phone-overlay" class="phone-overlay hidden" aria-label="HP Driver">
+        <div class="phone-frame">
+          <div class="phone-notch"></div>
+          <div class="phone-status-bar">
+            <span id="ph-clock">23:00</span>
+            <span id="ph-signal" class="signal-ok">5G ▮▮▮</span>
+            <span id="ph-battery">🔋 96%</span>
+          </div>
+
+          <div class="phone-tabs">
+            <button class="ph-tab active" data-tab="orders">Orderan</button>
+            <button class="ph-tab" data-tab="map">Peta</button>
+            <button class="ph-tab" data-tab="chat">Chat</button>
+            <button class="ph-tab" data-tab="quests">Misi</button>
+            <button class="ph-tab" data-tab="moba">ML</button>
+            <button id="btn-ph-upgrade" class="ph-tab" title="Upgrade">⚙</button>
+            <button id="btn-close-phone" class="ph-close" title="Tutup">✕</button>
+          </div>
+
+          <div class="phone-body">
+            <!-- Orders Tab -->
+            <div id="tab-orders" class="ph-panel active">
+              <div class="ph-wallet">
+                <div>
+                  <small>Pendapatan Shift</small>
+                  <strong id="ph-earnings">Rp 0</strong>
+                </div>
+                <div class="ph-wallet-right">
+                  <small>Rating</small>
+                  <strong id="ph-rating">★ 5.0</strong>
+                </div>
+              </div>
+              <div id="ph-order-content" class="ph-order-card"></div>
+              <div class="ph-stats-mini">
+                <span>Selesai: <strong id="ph-done">0</strong></span>
+                <span>Tolak Sisa: <strong id="ph-rejects">3</strong></span>
+                <span>Anomali: <strong id="ph-anomalies">0</strong></span>
+              </div>
+            </div>
+
+            <!-- Map Tab -->
+            <div id="tab-map" class="ph-panel">
+              <canvas id="minimap-canvas" width="260" height="240"></canvas>
+              <div class="map-legend">
+                <span><i class="dot player"></i> Kamu</span>
+                <span><i class="dot resto"></i> Resto</span>
+                <span><i class="dot target"></i> Tujuan</span>
+                <span><i class="dot fuel"></i> SPBU</span>
+              </div>
+            </div>
+
+            <!-- Chat Tab -->
+            <div id="tab-chat" class="ph-panel">
+              <div id="ph-chat-header" class="chat-header">Tidak ada order aktif</div>
+              <div id="ph-chat-list" class="chat-list"></div>
+            </div>
+
+            <!-- Side Quests Tab -->
+            <div id="tab-quests" class="ph-panel">
+              <div class="chat-header">Side Quest Malam</div>
+              <div id="ph-quest-list" class="chat-list"></div>
+            </div>
+
+            <!-- Mini-MOBA Tab (ML-2099) -->
+            <div id="tab-moba" class="ph-panel">
+              <div class="chat-header" style="display:flex;justify-content:space-between;align-items:center">
+                <span>ML-2099 (Tap gerak)</span>
+                <button id="btn-moba-reset" class="btn-ghost" style="padding:2px 6px;font-size:10px">Reset</button>
+              </div>
+              <canvas id="moba-canvas" width="256" height="170" style="width:100%;border-radius:10px;border:1px solid rgba(0,240,255,0.4);display:block;touch-action:none"></canvas>
+              <div style="display:flex;gap:6px;margin-top:8px">
+                <button id="btn-moba-skill" class="btn-primary" style="flex:1;padding:8px;font-size:12px">SKILL ULT</button>
+              </div>
+              <p class="hint-text" style="margin-top:6px">Menang hancurkan base merah: <strong>+Rp 15.000</strong> bonus santai!</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Garage / Customization Modal (Expanded!) -->
+      <div id="modal-garage" class="modal-backdrop hidden">
+        <div class="modal-card">
+          <div class="modal-head">
+            <h2>Bengkel Cyber & Kustomisasi Driver</h2>
+            <button id="btn-close-garage" class="btn-icon-close">✕</button>
+          </div>
+          <p class="modal-balance">Saldo Tersimpan: <strong id="garage-balance">Rp 0</strong></p>
+
+          <div class="garage-grid">
+            <div class="garage-group">
+              <h3>Atribut Driver (Tampil 3D)</h3>
+              <label>Warna Jaket</label>
+              <div id="jacket-swatches" class="swatch-row"></div>
+
+              <label>Gaya Jaket</label>
+              <div class="segmented" id="jacket-style-options">
+                <button data-jstyle="standard">Standar</button>
+                <button data-jstyle="tactical">Taktis Cyber</button>
+              </div>
+
+              <label>Model Helm</label>
+              <div class="segmented" id="helmet-options">
+                <button data-helmet="half">Half-Face</button>
+                <button data-helmet="full">Full-Face</button>
+                <button data-helmet="cyber">Cyber Visor</button>
+              </div>
+
+              <label>Warna & Tier Tas Thermal</label>
+              <div id="box-swatches" class="swatch-row"></div>
+              <div class="segmented" id="box-tier-options">
+                <button data-btier="standard">Standar</button>
+                <button data-btier="pro">Thermal Pro (+Tip)</button>
+              </div>
+            </div>
+
+            <div class="garage-group">
+              <h3>Upgrade Motor, Lampu & HP</h3>
+              <div id="upgrade-list" class="upgrade-list"></div>
+            </div>
+          </div>
+
+          <div class="modal-foot">
+            <button id="btn-save-garage" class="btn-primary">Simpan & Tutup</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Modal -->
+      <div id="modal-settings" class="modal-backdrop hidden">
+        <div class="modal-card narrow">
+          <div class="modal-head">
+            <h2>Pengaturan Grafis & Kontrol</h2>
+            <button id="btn-close-settings" class="btn-icon-close">✕</button>
+          </div>
+          <div class="settings-body">
+            <label>Kualitas Grafis</label>
+            <div class="segmented" id="graphics-options">
+              <button data-q="auto">Auto</button>
+              <button data-q="low">Low</button>
+              <button data-q="medium">Medium</button>
+              <button data-q="high">High</button>
+            </div>
+            <p class="hint-text">
+              Mode <strong>Auto</strong> menyesuaikan resolusi, bayangan, & bloom otomatis sesuai FPS perangkat.
+            </p>
+
+            <label>Endpoint Google Apps Script (Opsional)</label>
+            <input id="input-gas-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+            <p class="hint-text">Kosongkan untuk memakai database order lokal & leaderboard offline.</p>
+
+            <div class="setting-toggle-row">
+              <span>Mode Kontrol Sentuh</span>
+              <select id="select-touch-mode">
+                <option value="auto">Otomatis</option>
+                <option value="on">Selalu Aktif</option>
+                <option value="off">Nonaktif (PC)</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-foot">
+            <button id="btn-save-settings" class="btn-primary">Terapkan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- End of Shift / Game Over Screen -->
+      <section id="screen-end" class="screen-overlay hidden">
+        <div class="title-panel end-panel">
+          <div id="end-badge" class="badge-night">SHIFT SELESAI</div>
+          <h2 id="end-title" class="game-title sm">SUBUH <span>TIBA</span></h2>
+          <p id="end-desc" class="game-subtitle"></p>
+
+          <div class="end-stats">
+            <div><small>Pendapatan</small><strong id="end-earnings">Rp 0</strong></div>
+            <div><small>Order Selesai</small><strong id="end-orders">0</strong></div>
+            <div><small>Rating Akhir</small><strong id="end-rating">5.0</strong></div>
+            <div><small>Waktu Bertahan</small><strong id="end-time">00:00</strong></div>
+          </div>
+
+          <div class="leaderboard-box">
+            <h3>Papan Skor Jakarta 2099</h3>
+            <div id="leaderboard-list" class="lb-list"></div>
+          </div>
+
+          <div class="title-actions">
+            <button id="btn-restart" class="btn-primary">MAIN LAGI</button>
+            <button id="btn-end-garage" class="btn-secondary">GARASI</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
